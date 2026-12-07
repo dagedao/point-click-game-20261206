@@ -1,0 +1,115 @@
+/* Lamplight at Gull's Rest — painted dusk palette, warm lamp gold against slate blue. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #1c2436; }
+body { font-family: Georgia, 'Times New Roman', serif; color: #f3e9d8; }
+#stage {
+  position: fixed; inset: 0; margin: auto;
+  width: min(100vw, 177.78vh); height: min(100vh, 56.25vw);
+  max-width: 1280px; max-height: 720px;
+  background: #2b3a67; overflow: hidden;
+  box-shadow: 0 0 60px rgba(0,0,0,0.6);
+}
+#sky { position: absolute; inset: 0 0 22% 0; background: linear-gradient(#2b3a67, #7a5a8a 55%, #e08a5a); }
+#scene { position: absolute; left: 0; top: 0; width: 100%; height: 78%; display: block; }
+#wrenArt { transition: transform 1.1s ease-in-out; }
+#wrenFigure.walking { animation: bob 0.28s ease-in-out infinite alternate; }
+@keyframes bob { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+#beam { transition: opacity 1.2s ease; transform-origin: 1101px 113px; animation: sweep 7s linear infinite; }
+@keyframes sweep { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+#lanternFlame { transition: r 0.4s ease; }
+#lowSun { animation: sunPulse 5s ease-in-out infinite alternate; }
+@keyframes sunPulse { from { opacity: 1; } to { opacity: 0.75; } }
+
+#titleBar {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 5;
+  display: flex; align-items: flex-start; gap: 16px; padding: 12px 18px;
+  background: linear-gradient(rgba(20,26,44,0.82), rgba(20,26,44,0));
+}
+#titleBar h1 { margin: 0; font-size: 26px; letter-spacing: 0.5px; text-shadow: 0 2px 8px rgba(0,0,0,0.6); }
+#objective { margin: 2px 0 0; font-size: 14px; font-style: italic; color: #ffd9a0; text-shadow: 0 1px 6px rgba(0,0,0,0.7); }
+#steps { display: flex; gap: 8px; margin-left: auto; padding-top: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.step {
+  font-size: 12px; padding: 5px 10px; border-radius: 999px;
+  border: 1px solid rgba(243,233,216,0.55); color: #f3e9d8; background: rgba(20,26,44,0.45);
+}
+.step.done { background: #3f7a4a; border-color: #9fd6a8; color: #eaffea; text-decoration: line-through; }
+#soundToggle {
+  font: inherit; font-size: 13px; cursor: pointer; color: #f3e9d8;
+  background: rgba(20,26,44,0.55); border: 1px solid rgba(243,233,216,0.55);
+  border-radius: 999px; padding: 6px 12px; white-space: nowrap;
+}
+#soundToggle:hover, #soundToggle:focus-visible { background: rgba(60,70,100,0.8); outline: 2px solid #ffd98a; }
+
+.hotspot {
+  position: absolute; z-index: 4; width: 74px; height: 74px; margin: -37px 0 0 -37px;
+  background: transparent; border: none; cursor: pointer; padding: 0;
+}
+.hotspot .ring {
+  position: absolute; inset: 14px; border-radius: 50%;
+  border: 3px solid #ffd98a; box-shadow: 0 0 0 3px rgba(0,0,0,0.35), 0 0 18px rgba(255,217,138,0.8);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.18); opacity: 0.65; } }
+.hotspot .tag {
+  position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
+  white-space: nowrap; font-size: 13px; font-weight: bold; color: #2b2118;
+  background: #ffe9a8; border: 1px solid #b98a2f; border-radius: 999px; padding: 3px 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+}
+.hotspot:hover .ring, .hotspot:focus-visible .ring { border-color: #fff3c4; box-shadow: 0 0 0 3px rgba(0,0,0,0.35), 0 0 26px #fff3c4; }
+.hotspot:focus-visible { outline: 2px solid #fff3c4; outline-offset: 4px; border-radius: 50%; }
+.hotspot.used .ring { border-color: #9fd6a8; box-shadow: 0 0 0 3px rgba(0,0,0,0.35), 0 0 18px rgba(159,214,168,0.8); animation: none; }
+
+#verbLine {
+  position: absolute; left: 50%; bottom: 27%; transform: translateX(-50%); z-index: 5;
+  font-size: 15px; font-style: italic; color: #ffe9a8; text-shadow: 0 1px 6px rgba(0,0,0,0.8);
+  pointer-events: none; min-height: 1.2em; text-align: center; width: 90%;
+}
+#dialogue {
+  position: absolute; left: 4%; right: 4%; bottom: 15.5%; z-index: 5;
+  background: rgba(24,20,16,0.88); border: 2px solid #b98a2f; border-radius: 12px;
+  padding: 10px 16px; min-height: 64px; box-shadow: 0 4px 18px rgba(0,0,0,0.5);
+}
+#speaker { font-weight: bold; color: #ffd98a; font-size: 14px; letter-spacing: 0.5px; }
+#dialogueText { margin: 3px 0 0; font-size: 17px; line-height: 1.35; }
+#inventory {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 14%; z-index: 5;
+  display: flex; align-items: center; gap: 14px; padding: 8px 18px;
+  background: linear-gradient(rgba(32,26,20,0.95), rgba(20,16,12,0.98));
+  border-top: 3px solid #b98a2f;
+}
+#inventoryLabel { font-size: 15px; font-weight: bold; color: #ffd98a; letter-spacing: 1px; text-transform: uppercase; }
+#slots { display: flex; gap: 10px; }
+.slot {
+  width: 64px; height: 64px; border-radius: 10px; cursor: pointer;
+  background: #3a2f24; border: 2px solid #8a6f4d; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px; font-family: inherit;
+}
+.slot svg { width: 30px; height: 30px; }
+.slot span { font-size: 11px; color: #f3e9d8; line-height: 1; text-align: center; }
+.slot:hover, .slot:focus-visible { border-color: #ffd98a; outline: 2px solid #ffd98a; }
+.slot.selected { border-color: #ffe9a8; background: #6b4a1f; box-shadow: 0 0 14px rgba(255,217,138,0.7); }
+.slot.empty { opacity: 0.45; cursor: default; }
+#inventoryHint { font-size: 13px; font-style: italic; color: #d8c9a8; margin-left: auto; max-width: 300px; text-align: right; }
+
+#winBanner {
+  position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); z-index: 8;
+  width: min(560px, 86%); text-align: center; padding: 22px 26px;
+  background: rgba(24,20,16,0.94); border: 3px solid #ffd98a; border-radius: 16px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.7);
+}
+#winBanner h2 { margin: 0 0 8px; font-size: 32px; color: #ffe9a8; }
+#winBanner p { margin: 6px 0; font-size: 16px; line-height: 1.4; }
+#winBanner .winSub { font-style: italic; color: #d8c9a8; font-size: 14px; }
+#playAgain {
+  margin-top: 12px; font: inherit; font-size: 16px; font-weight: bold; cursor: pointer;
+  color: #2b2118; background: #ffd98a; border: none; border-radius: 999px; padding: 10px 26px;
+}
+#playAgain:hover, #playAgain:focus-visible { background: #fff3c4; outline: 2px solid #fff; }
+#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 760px) {
+  #titleBar h1 { font-size: 19px; }
+  #objective { font-size: 12px; }
+  #inventoryHint { display: none; }
+  #dialogueText { font-size: 14px; }
+}
